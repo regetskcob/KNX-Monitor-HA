@@ -74,6 +74,19 @@ async def test_repairs_for_lost_bus_and_full_disk(hass: HomeAssistant, entry, ai
     assert issues.async_get_issue(DOMAIN, "low_space") is not None
 
 
+async def test_lost_bus_repair_names_the_day_after_a_long_outage(hass: HomeAssistant, entry, aioclient_mock) -> None:
+    lost = dt_util.utcnow() - timedelta(days=2)
+    aioclient_mock.get(
+        f"{BASE}/api/ha/state",
+        json=addon_state(connected=False, state="disconnected", last_lost=lost.isoformat(), claimed=True),
+    )
+    aioclient_mock.get(f"{BASE}/api/ha/watchers", json=[])
+    await _setup(hass, entry)
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, "bus_disconnected")
+    assert issue is not None
+    assert issue.translation_placeholders == {"since": dt_util.as_local(lost).strftime("%Y-%m-%d %H:%M")}
+
+
 async def test_no_repair_for_a_short_dropout(hass: HomeAssistant, entry, aioclient_mock) -> None:
     lost = (dt_util.utcnow() - timedelta(minutes=2)).isoformat()
     aioclient_mock.get(f"{BASE}/api/ha/state", json=addon_state(connected=False, last_lost=lost, claimed=True))

@@ -1,13 +1,21 @@
 {
   "config": {
     "step": {
+      "user": {
+        "title": "Busclear einrichten",
+        "description": "Das Busclear-Add-on hat sich nicht gemeldet. Ist es installiert und gestartet? Sonst eine Busclear Box oder einen Docker-Container einrichten.",
+        "menu_options": {
+          "addon": "Busclear-Add-on",
+          "manual": "Busclear Box oder Container"
+        }
+      },
       "hassio_confirm": {
         "title": "Busclear-Add-on gefunden",
         "description": "Das Busclear-Add-on als Gerät einrichten? Es bringt dann Sensoren, den Schalter für die Aufzeichnung, Ereignis-Entitäten, Geräte-Auslöser und -Bedingungen, Dienste, Diagnose und Reparaturhinweise. Solange die Integration eingerichtet ist, kündigt das Add-on dieselben Entitäten nicht mehr über MQTT an."
       },
       "manual": {
         "title": "Busclear Box oder Container",
-        "description": "Busclear auf einer Busclear Box oder in einem Docker-Container. Den Link zeigt die Box unter /pair als QR-Code und Text: Dort „Verwalten“ und „Schlüssel direkt anzeigen“ ankreuzen: Home Assistant braucht ein Gerät mit Admin-Recht und den Schlüssel selbst, nicht den Einmal-Code für die App. Ohne eigenes Zertifikat der Box ist die Verbindung unverschlüsselt.",
+        "description": "Busclear auf einer Busclear Box oder in einem Docker-Container. Den Link zeigt die Box unter /pair als QR-Code und Text: Dort „Verwalten“ und „Schlüssel direkt anzeigen“ ankreuzen: Home Assistant braucht ein Gerät mit dem Recht „Verwalten“ und den Schlüssel selbst, nicht den Einmal-Code für die App. Ohne eigenes Zertifikat der Box ist die Verbindung unverschlüsselt.",
         "data": {
           "address": "Adresse der Busclear Box oder des Containers",
           "link": "Kopplungslink"
@@ -19,7 +27,7 @@
       },
       "reauth_confirm": {
         "title": "Busclear neu koppeln",
-        "description": "Die Busclear Box oder der Container nimmt das Gerät von Home Assistant nicht mehr an, zum Beispiel weil es gesperrt wurde oder keine Verwaltungsrechte mehr hat. Auf der Box /pair öffnen, „Verwalten“ und „Schlüssel direkt anzeigen“ ankreuzen und den neuen Kopplungslink einfügen.",
+        "description": "Die Busclear Box oder der Container nimmt das Gerät von Home Assistant nicht mehr an, zum Beispiel weil es gesperrt wurde oder das Recht „Verwalten“ nicht mehr hat. Auf der Box /pair öffnen, „Verwalten“ und „Schlüssel direkt anzeigen“ ankreuzen und den neuen Kopplungslink einfügen.",
         "data": {
           "address": "Adresse der Busclear Box oder des Containers",
           "link": "Neuer Kopplungslink"
@@ -34,13 +42,12 @@
       "cannot_connect": "Das Busclear-Add-on antwortet nicht. Läuft es?",
       "invalid_link": "Das ist kein Kopplungslink der Box mit Schlüssel (knxmonitor://box?…&key=…), oder die Adresse ist ungültig. Ein Link mit code=… ist ein Einmal-Code für die App: auf /pair „Schlüssel direkt anzeigen“ ankreuzen.",
       "box_unreachable": "Box nicht erreichbar. Prüfe die Adresse und ob die Box Zugriff aus dem Netzwerk erlaubt.",
-      "invalid_auth": "Link ungültig oder Gerät gesperrt. Das Gerät braucht Admin-Recht („Verwalten“ auf /pair), und die Box muss Zugriff aus dem Netzwerk erlauben.",
+      "invalid_auth": "Link ungültig oder Gerät gesperrt. Das Gerät braucht das Recht „Verwalten“ (auf /pair ankreuzen), und die Box muss Zugriff aus dem Netzwerk erlauben.",
       "tls_mismatch": "Zertifikat passt nicht zum Link. Auf /pair neu koppeln und den neuen Link nehmen."
     },
     "abort": {
       "already_configured": "Busclear ist schon eingerichtet.",
-      "addon_required": "Busclear wird über sein Add-on eingerichtet: Installiere und starte das Busclear-Add-on, dann bietet Home Assistant die Integration von selbst an.",
-      "single_instance_allowed": "Busclear ist schon eingerichtet.",
+      "addon_required": "Installiere und starte das Busclear-Add-on, dann bietet Home Assistant die Integration von selbst an.",
       "not_knx_monitor_addon": "Ein anderes Add-on hat sich als Busclear gemeldet und wurde ignoriert. Nur das Busclear-Add-on kann diese Integration einrichten.",
       "reauth_successful": "Busclear ist wieder gekoppelt.",
       "addon_reauth": "Das Busclear-Add-on übergibt selbst einen neuen Token. Fragt Home Assistant weiter nach, das Add-on neu starten."
@@ -185,7 +192,7 @@
   },
   "exceptions": {
     "not_loaded": {
-      "message": "Busclear ist nicht eingerichtet oder das Add-on läuft nicht."
+      "message": "Busclear ist nicht eingerichtet oder nicht erreichbar."
     },
     "export_too_large": {
       "message": "Der Export wurde abgebrochen, weil er größer als {limit} MB ist. Exportiere weniger Tage statt alles."
@@ -203,11 +210,11 @@
   "issues": {
     "bus_disconnected": {
       "title": "KNX-Bus nicht verbunden",
-      "description": "Das Busclear-Add-on hat seit {since} keine Verbindung zum Bus und zeichnet nichts auf. Prüfe das Gateway oder die Verbindung im Add-on (Busclear in der Seitenleiste)."
+      "description": "Busclear hat seit {since} keine Verbindung zum Bus und zeichnet nichts auf. Prüfe das Gateway und die Verbindung in Busclear."
     },
     "low_space": {
       "title": "Busclear: Aufzeichnung pausiert, Speicher voll",
-      "description": "Der Speicher ist fast voll. Das Add-on hat die ältesten Tage schon gelöscht und die Aufzeichnung pausiert. Schaffe Platz oder verkürze die Aufbewahrung in Busclear; die Aufzeichnung läuft dann von selbst weiter."
+      "description": "Der Speicher ist fast voll. Busclear hat die ältesten Tage schon gelöscht und die Aufzeichnung pausiert. Schaffe Platz oder verkürze die Aufbewahrung in Busclear; die Aufzeichnung läuft dann von selbst weiter."
     },
     "silent": {
       "title": "Busclear: {label} sendet nicht mehr",
@@ -247,11 +254,11 @@
   "services": {
     "create_report": {
       "name": "Bericht erstellen",
-      "description": "Erstellt jetzt den Anlagenbericht des Busclear-Add-ons und gibt ihn zurück."
+      "description": "Erstellt jetzt den Anlagenbericht von Busclear und gibt ihn zurück."
     },
     "export_history": {
       "name": "Verlauf exportieren",
-      "description": "Speichert den Verlauf des Busclear-Add-ons als Gruppenmonitor-Datei der ETS im Ordner knx_monitor der Konfiguration. SpectrumKNX und die ETS lesen sie.",
+      "description": "Speichert den Verlauf von Busclear als Gruppenmonitor-Datei der ETS im Ordner knx_monitor der Konfiguration. SpectrumKNX und die ETS lesen sie.",
       "fields": {
         "days": {
           "name": "Tage",

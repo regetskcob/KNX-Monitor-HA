@@ -143,19 +143,32 @@ class KnxMonitorConfigFlow(ConfigFlow, domain=DOMAIN):
         self._discovery: dict[str, Any] = {}
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Added by hand: take the running add-on's announcement, otherwise a Busclear Box or container."""
+        """Added by hand: take the running add-on's announcement, otherwise a Busclear Box or container.
+
+        With Supervisor but no announcement the user chooses between the add-on
+        (a hint to install and start it) and a Busclear Box or container.
+        """
         if not is_hassio(self.hass):
             return await self.async_step_manual()
         try:
             from homeassistant.components.hassio import get_supervisor_client
 
             messages = await get_supervisor_client(self.hass).discovery.list()
-        except Exception:  # noqa: BLE001 - Supervisor not ready or too old: set up by hand
-            return await self.async_step_manual()
+        except Exception:  # noqa: BLE001 - Supervisor not ready or too old: let the user choose
+            messages = []
         message = next((m for m in messages if m.service == DOMAIN and is_knx_monitor_addon(m.addon)), None)
         if message is None:
-            return await self.async_step_manual()
+            # With Supervisor most people want the add-on, which is not running (yet):
+            # say so instead of the box form, but keep the box at hand. Not when
+            # Busclear is already set up: both choices would only end in an abort.
+            await self.async_set_unique_id(DOMAIN)
+            self._abort_if_unique_id_configured()
+            return self.async_show_menu(step_id="user", menu_options=["addon", "manual"])
         return await self._discovered(message.config, message.addon)
+
+    async def async_step_addon(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Chosen the add-on, which has not announced itself: install or start it first."""
+        return self.async_abort(reason="addon_required")
 
     async def async_step_manual(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Busclear Box or Docker container: address and pairing link of a device with admin rights."""

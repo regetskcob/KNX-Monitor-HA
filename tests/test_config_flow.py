@@ -152,9 +152,39 @@ async def test_user_step_only_other_add_ons(hass: HomeAssistant) -> None:
         patch("homeassistant.components.hassio.get_supervisor_client", return_value=client),
     ):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
-    # No Busclear add-on: a Busclear Box or container can still be set up by hand.
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "manual"
+    # No Busclear add-on: the choice between the add-on and a Busclear Box or container.
+    assert result["type"] is FlowResultType.MENU
+    assert result["menu_options"] == ["addon", "manual"]
+    box = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manual"})
+    assert box["type"] is FlowResultType.FORM
+    assert box["step_id"] == "manual"
+
+
+@pytest.mark.parametrize("supervisor", [AsyncMock(return_value=[]), AsyncMock(side_effect=RuntimeError("not ready"))])
+async def test_user_step_without_the_add_on_says_how_to_get_it(hass: HomeAssistant, supervisor: AsyncMock) -> None:
+    client = SimpleNamespace(discovery=SimpleNamespace(list=supervisor))
+    with (
+        patch("custom_components.knx_monitor.config_flow.is_hassio", return_value=True),
+        patch("homeassistant.components.hassio.get_supervisor_client", return_value=client),
+    ):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        assert result["type"] is FlowResultType.MENU
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "addon"})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "addon_required"
+
+
+async def test_user_step_with_supervisor_only_once(hass: HomeAssistant, box_entry) -> None:
+    box_entry.add_to_hass(hass)
+    client = SimpleNamespace(discovery=SimpleNamespace(list=AsyncMock(return_value=[])))
+    with (
+        patch("custom_components.knx_monitor.config_flow.is_hassio", return_value=True),
+        patch("homeassistant.components.hassio.get_supervisor_client", return_value=client),
+    ):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    # Busclear is set up already: no menu whose choices would only abort.
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
 
 
 # --- Set up by hand: Busclear Box or Docker container ------------------------------

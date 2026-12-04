@@ -369,3 +369,19 @@ async def test_missing_channel_is_asked_again(hass: HomeAssistant, box_entry) ->
     # The longest pause after the 404, and the channel is back afterwards.
     assert (await _pauses(hass, box_entry, fake, 2, stable=0.0)) == [5, 1]
     assert len(fake.connects) == 2
+
+
+async def test_unexpected_error_reconnects(hass: HomeAssistant, box_entry) -> None:
+    """An error the client does not expect is logged once and backed off, not the end of the events."""
+    fake = FakeChannel()
+    fake.refuse(RuntimeError("boom"))
+    fake.refuse(RuntimeError("boom"))
+    socket = fake.accept()
+    socket.send(hello())
+    socket.close()
+    with patch("custom_components.knx_monitor.events._LOGGER") as log:
+        assert await _pauses(hass, box_entry, fake, 3, stable=30.0) == [1, 2, 5]
+    assert len(fake.connects) == 3
+    # Logged with its traceback once, then quietly, and the next hello says it is back.
+    assert log.exception.call_count == 1
+    assert any("connected again" in c.args[0] for c in log.info.call_args_list)

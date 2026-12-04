@@ -1,13 +1,21 @@
 {
   "config": {
     "step": {
+      "user": {
+        "title": "Set up Busclear",
+        "description": "The Busclear add-on has not announced itself. Is it installed and started? Otherwise set up a Busclear Box or a Docker container.",
+        "menu_options": {
+          "addon": "Busclear add-on",
+          "manual": "Busclear Box or container"
+        }
+      },
       "hassio_confirm": {
         "title": "Busclear add-on found",
         "description": "Set up the Busclear add-on as a device? It then provides sensors, the recording switch, event entities, device triggers and conditions, services, diagnostics and repairs. The add-on stops announcing the same entities over MQTT while the integration is set up."
       },
       "manual": {
         "title": "Busclear Box or container",
-        "description": "Busclear on a Busclear Box or in a Docker container. The box shows the pairing link under /pair as QR code and text: tick \"Manage\" (Verwalten) and \"Show key directly\" (Schlüssel direkt anzeigen) there: Home Assistant needs a device with admin rights and the key itself, not the one-time code for the app. Without the box's own certificate the connection is not encrypted.",
+        "description": "Busclear on a Busclear Box or in a Docker container. The box shows the pairing link under /pair as QR code and text: tick \"Manage\" (Verwalten) and \"Show key directly\" (Schlüssel direkt anzeigen) there: Home Assistant needs a device with the \"Manage\" right and the key itself, not the one-time code for the app. Without the box's own certificate the connection is not encrypted.",
         "data": {
           "address": "Address of the Busclear Box or container",
           "link": "Pairing link"
@@ -19,7 +27,7 @@
       },
       "reauth_confirm": {
         "title": "Pair Busclear again",
-        "description": "The Busclear Box or container no longer accepts Home Assistant's device, for example because it was revoked or lost its admin rights. Open /pair on the box, tick \"Manage\" and \"Show key directly\" and paste the new pairing link.",
+        "description": "The Busclear Box or container no longer accepts Home Assistant's device, for example because it was revoked or lost the \"Manage\" right. Open /pair on the box, tick \"Manage\" and \"Show key directly\" and paste the new pairing link.",
         "data": {
           "address": "Address of the Busclear Box or container",
           "link": "New pairing link"
@@ -34,13 +42,12 @@
       "cannot_connect": "The Busclear add-on does not answer. Is it running?",
       "invalid_link": "That is not a pairing link of the box with a key (knxmonitor://box?…&key=…), or the address is not valid. A link with code=… is a one-time code for the app: tick \"Show key directly\" (Schlüssel direkt anzeigen) on /pair.",
       "box_unreachable": "Box not reachable. Check the address and whether the box allows access from the network.",
-      "invalid_auth": "Link invalid or device revoked. The device needs admin rights (\"Manage\" on /pair), and the box must allow access from the network.",
+      "invalid_auth": "Link invalid or device revoked. The device needs the \"Manage\" right (tick it on /pair), and the box must allow access from the network.",
       "tls_mismatch": "Certificate does not match the link. Pair again on /pair and use the new link."
     },
     "abort": {
       "already_configured": "Busclear is already set up.",
-      "addon_required": "Busclear is set up through its add-on: install and start the Busclear add-on, then Home Assistant offers the integration by itself.",
-      "single_instance_allowed": "Busclear is already set up.",
+      "addon_required": "Install and start the Busclear add-on, then Home Assistant offers the integration by itself.",
       "not_knx_monitor_addon": "Another add-on announced itself as Busclear and was ignored. Only the Busclear add-on can set up this integration.",
       "reauth_successful": "Busclear is paired again.",
       "addon_reauth": "The Busclear add-on hands over a new token by itself. Restart the add-on if Home Assistant keeps asking."
@@ -185,7 +192,7 @@
   },
   "exceptions": {
     "not_loaded": {
-      "message": "Busclear is not set up or the add-on is not running."
+      "message": "Busclear is not set up or not reachable."
     },
     "export_too_large": {
       "message": "The export was aborted because it is larger than {limit} MB. Export fewer days instead of everything."
@@ -203,11 +210,11 @@
   "issues": {
     "bus_disconnected": {
       "title": "KNX bus not connected",
-      "description": "The Busclear add-on has had no bus connection since {since}, so nothing is being recorded. Check the gateway or the connection in the add-on (Busclear in the sidebar)."
+      "description": "Busclear has had no bus connection since {since}, so nothing is being recorded. Check the gateway and the connection settings in Busclear."
     },
     "low_space": {
       "title": "Busclear: recording paused, disk full",
-      "description": "The disk is almost full. The add-on already removed the oldest days and has paused the recording. Free up space or shorten the retention in Busclear; the recording continues by itself."
+      "description": "The disk is almost full. Busclear already removed the oldest days and has paused the recording. Free up space or shorten the retention in Busclear; the recording continues by itself."
     },
     "silent": {
       "title": "Busclear: {label} stopped sending",
@@ -247,11 +254,11 @@
   "services": {
     "create_report": {
       "name": "Create report",
-      "description": "Creates the installation report of the Busclear add-on now and returns it."
+      "description": "Creates the installation report of Busclear now and returns it."
     },
     "export_history": {
       "name": "Export history",
-      "description": "Saves the history of the Busclear add-on as ETS group monitor file in the folder knx_monitor of the configuration. SpectrumKNX and the ETS read it.",
+      "description": "Saves the history of Busclear as ETS group monitor file in the folder knx_monitor of the configuration. SpectrumKNX and the ETS read it.",
       "fields": {
         "days": {
           "name": "Days",

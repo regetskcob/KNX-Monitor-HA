@@ -240,7 +240,7 @@ class KnxMonitorCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
                 translation_key="bus_disconnected",
-                translation_placeholders={"since": dt_util.as_local(lost).strftime("%H:%M")},
+                translation_placeholders={"since": _when(lost)},
             )
         else:
             ir.async_delete_issue(self.hass, DOMAIN, "bus_disconnected")
@@ -279,9 +279,12 @@ def _interval(seconds: Any) -> str:
 def _last(raw: Any) -> str:
     """Time of the last telegram: only the time today, otherwise with the date."""
     last = dt_util.parse_datetime(raw) if isinstance(raw, str) else None
-    if last is None:
-        return "?"
-    local = dt_util.as_local(last)
+    return "?" if last is None else _when(last)
+
+
+def _when(moment: datetime) -> str:
+    """Local time of [moment]: only the time today, otherwise with the date (a bus lost for days)."""
+    local = dt_util.as_local(moment)
     return local.strftime("%H:%M" if local.date() == dt_util.now().date() else "%Y-%m-%d %H:%M")
 
 

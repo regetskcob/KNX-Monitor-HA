@@ -93,6 +93,16 @@ class EventChannelClient:
                 else:
                     _LOGGER.debug("Busclear: event channel still unreachable: %s", err)
                 self._lost = True
+            except Exception:
+                # Anything else (a message the client trips over, an error aiohttp
+                # does not wrap) must not end the task silently: the events would
+                # stop until the next reload while the sensors keep working.
+                # Cancellation is not an Exception and still ends it.
+                if not self._lost:
+                    _LOGGER.exception("Busclear: event channel failed unexpectedly, reconnecting")
+                else:
+                    _LOGGER.debug("Busclear: event channel failed again", exc_info=True)
+                self._lost = True
             connected_at = self._connected_at
             if connected_at is not None and self._hass.loop.time() - connected_at >= EVENTS_STABLE_AFTER:
                 # It was up for a while: start again with the shortest pause. A
